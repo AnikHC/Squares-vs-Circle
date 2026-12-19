@@ -5,7 +5,10 @@ using Unity.VisualScripting;
 
 public class PlayerScript : MonoBehaviour
 {
+    private readonly int Attack = Animator.StringToHash("Attack");
+    private readonly int Block = Animator.StringToHash("Block");
     private Rigidbody2D rigidbody2D;
+    private Animator animator;
     private float xMovement;
     private bool playerFacingRight = true;
     private bool playerIsWalking = false;
@@ -27,10 +30,12 @@ public class PlayerScript : MonoBehaviour
     void Awake()
     {
         rigidbody2D = gameObject.GetComponent<Rigidbody2D>();
+        animator = gameObject.GetComponent<Animator>();
     }
     void FixedUpdate()
     {
         PlayerMovement();
+        PlayerLookDirection();
     }
     [ExecuteAlways]
     void Update()
@@ -85,14 +90,18 @@ public class PlayerScript : MonoBehaviour
     public void OnAttack(InputAction.CallbackContext context)
     {
         Debug.Log("Attack");
+        if (context.started) animator.SetTrigger(Attack);
+    }
+
+    public void OnBlock(InputAction.CallbackContext context)
+    {
         if (context.started)
         {
-            Debug.Log("Actually Attack");
-            Collider2D[] enemyColliders = Physics2D.OverlapCircleAll(attackPoint.position,attackRadius,enemyLayers);
-            if(enemyColliders.Length > 0)
-            {
-                Debug.Log("We hit enemy!!");
-            }
+            animator.SetBool(Block,true);
+        }
+        else if (context.canceled)
+        {
+            animator.SetBool(Block,false);
         }
     }
     #endregion
@@ -105,5 +114,19 @@ public class PlayerScript : MonoBehaviour
     void OnDrawGizmos()
     {
         Gizmos.DrawWireSphere(attackPoint.position,attackRadius);
+    }
+    public void SwingSword()
+    {
+        Debug.Log("Actually Attack");
+        Collider2D[] enemyColliders = Physics2D.OverlapCircleAll(attackPoint.position,attackRadius,enemyLayers);
+        if(enemyColliders.Length > 0)
+        {
+            Debug.Log("We hit enemy!!");
+        }
+    }
+    public void PlayerLookDirection()
+    {
+        if(playerFacingRight) transform.rotation = Quaternion.Euler(0f,0f,0f);
+        else transform.rotation = Quaternion.Euler(0f,180f,0f);
     }
 }
