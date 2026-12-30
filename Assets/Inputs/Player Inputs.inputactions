@@ -8,9 +8,9 @@
             "actions": [
                 {
                     "name": "X movement",
-                    "type": "Value",
+                    "type": "Button",
                     "id": "7fce9912-504d-4410-b87e-193dd76de2d4",
-                    "expectedControlType": "Axis",
+                    "expectedControlType": "",
                     "processors": "AxisDeadzone",
                     "interactions": "",
                     "initialStateCheck": true,
@@ -27,39 +27,9 @@
                     "priority": 0
                 },
                 {
-                    "name": "Dodge",
-                    "type": "Button",
-                    "id": "e378a97a-e5f5-4f9d-938b-bfa0dcc9adba",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false,
-                    "priority": 0
-                },
-                {
-                    "name": "Walk",
-                    "type": "Button",
-                    "id": "c180123e-1563-4972-884e-00fbd6a45e82",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false,
-                    "priority": 0
-                },
-                {
                     "name": "Attack",
                     "type": "Button",
                     "id": "96509882-882b-4063-b28d-98a4d3de154f",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false,
-                    "priority": 0
-                },
-                {
-                    "name": "Block",
-                    "type": "Button",
-                    "id": "e76ea89b-5e9e-40d7-8210-e79492f2839f",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
@@ -116,7 +86,7 @@
                     "id": "f8e5a832-66c2-4ba6-be2f-fcc0fa2cf6e4",
                     "path": "1DAxis",
                     "interactions": "",
-                    "processors": "AxisDeadzone",
+                    "processors": "AxisDeadzone(min=0.125,max=0.125)",
                     "groups": "",
                     "action": "X movement",
                     "isComposite": true,
@@ -168,34 +138,12 @@
                 },
                 {
                     "name": "",
-                    "id": "6adc2f19-c568-49b4-9133-c805af6386bf",
-                    "path": "<Keyboard>/shift",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Mouse and Keyboard",
-                    "action": "Walk",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "c0fd0a4b-0112-42d6-a083-2b4bc7a0b1bd",
+                    "id": "5b04f239-8b19-4ecc-85ee-8813bda76ba1",
                     "path": "<Keyboard>/space",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Mouse and Keyboard",
-                    "action": "Dodge",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "8eecbbde-65e9-4dbb-a249-5ad353b93634",
-                    "path": "<Gamepad>/buttonEast",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Gamepad",
-                    "action": "Dodge",
+                    "action": "Jump",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -218,28 +166,6 @@
                     "processors": "",
                     "groups": ";Gamepad",
                     "action": "Attack",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "cbde05b5-9791-47a2-895e-3db30dbee2f2",
-                    "path": "<Mouse>/rightButton",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Mouse and Keyboard",
-                    "action": "Block",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "86d32b0e-1bc0-4edb-bdf5-4076c6a0f329",
-                    "path": "<Gamepad>/rightShoulder",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Gamepad",
-                    "action": "Block",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
