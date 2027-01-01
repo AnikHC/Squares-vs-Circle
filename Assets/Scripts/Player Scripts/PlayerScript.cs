@@ -5,20 +5,23 @@ using Unity.VisualScripting;
 
 public class PlayerScript : MonoBehaviour
 {
-    private readonly int Attack = Animator.StringToHash("Attack");
-    private readonly int isRunning = Animator.StringToHash("isRunning");
-    private readonly int YMove = Animator.StringToHash("Y Movement");
-    private readonly int onFloorAnim = Animator.StringToHash("OnFloor");
-    private Rigidbody2D rigidbody2D;
-    private Animator animator;
-    private float xMovement;
+    #region Variables
+    public readonly int Attack = Animator.StringToHash("Attack");
+    public readonly int isRunning = Animator.StringToHash("isRunning");
+    public readonly int YMove = Animator.StringToHash("Y Movement");
+    public readonly int onFloorAnim = Animator.StringToHash("OnFloor");
+    public Rigidbody2D rigidbody2D;
+    public Animator animator;
+    public float xMovement;
     private bool playerFacingRight = true;
 
     [Header("Player Movement Settings")]
-    [SerializeField] private float movementSpeed = 1f;
+    public float movementSpeed = 1f;
 
     [Header("Player Jump Settings")]
-    [SerializeField] private float jumpForce = 100f;
+    public float jumpForce = 100f;
+    public bool jumpRequest = false;
+    public bool onFloor = false;
     [SerializeField] private float maxJumpActivationDistance = 0.1f;
 
     [Header("Player Attack Settings")]
@@ -26,28 +29,59 @@ public class PlayerScript : MonoBehaviour
     [SerializeField] private float attackCooldownTime = 0.2f;
     [SerializeField] private float attackKnockbackDistance = 1f;
     [SerializeField] private float attackKnockbackDuration = 0.2f;
+    private bool attackReady = true;
     [SerializeField] private Transform attackPoint;
-
 
     [Header("Layer Settings")]
     [SerializeField] private LayerMask groundLayer;
     [SerializeField] private LayerMask enemyLayers;
     [SerializeField] private LayerMask enemyAttackHitbox;
 
-    
+    [Header("State Machines")]
+    private StateMachine horizontalFSM;
+    public StateMachine HorizontalFSM => horizontalFSM; //to remove serialization warning and make it access publically
+    private StateMachine verticalFSM;
+    public StateMachine VerticalFSM => verticalFSM; //to remove serialization warning and make it access publically
+
+    [Header("Player States")]
+    private PlayerIdleState idleState;
+    private PlayerRunState runState;
+    private PlayerJumpState jumpState;
+    private PlayerGroundedState groundedState;
+
     private float attackTimer = 0f;
-    private bool attackReady = true;
-    [SerializeField]private bool onFloor = false;
+    #endregion
 
     void Awake()
     {
         rigidbody2D = gameObject.GetComponent<Rigidbody2D>();
         animator = gameObject.GetComponent<Animator>();
+
+        idleState = new(this);
+        runState = new(this);
+        jumpState = new(this);
+        groundedState = new(this);
+
+        horizontalFSM = new();
+        horizontalFSM.RegisterState(StatesEnum.Idle,idleState);
+        horizontalFSM.RegisterState(StatesEnum.Run,runState);
+
+        verticalFSM = new();
+        verticalFSM.RegisterState(StatesEnum.Ground,groundedState);
+        verticalFSM.RegisterState(StatesEnum.Jump,jumpState);
+    }
+    void Start()
+    {
+        horizontalFSM.ChangeState(StatesEnum.Idle);
+        verticalFSM.ChangeState(StatesEnum.Ground);
     }
     void FixedUpdate()
     {
-        PlayerMovement();
+        // PlayerMovement();
         PlayerLookDirection();
+
+        horizontalFSM.CurrentState.FixedUpdate();
+        verticalFSM.CurrentState.FixedUpdate();
     }
     [ExecuteAlways]
     void Update()
@@ -55,9 +89,10 @@ public class PlayerScript : MonoBehaviour
         UpdateTimers();
         OnFloorCheck();
 
-        //on Floor Check for animator component
-        if(onFloor) animator.SetBool(onFloorAnim,true);
-        else animator.SetBool(onFloorAnim,false);
+        animator.SetFloat(YMove,rigidbody2D.linearVelocityY);
+
+        horizontalFSM.CurrentState.Update();
+        verticalFSM.CurrentState.Update();
     }
 
     #region Input System Callbacks
@@ -67,9 +102,7 @@ public class PlayerScript : MonoBehaviour
         if (context.started && onFloor)
         {
             Debug.Log("Actually Jumped");
-            rigidbody2D.DOKill();
-            rigidbody2D.linearVelocity = Vector2.zero;
-            rigidbody2D.AddForce(new Vector2(0,jumpForce),ForceMode2D.Impulse);
+            jumpRequest = true;
         }
     }
     public void OnMovement(InputAction.CallbackContext context)
@@ -90,14 +123,14 @@ public class PlayerScript : MonoBehaviour
     }
     #endregion
 
-    public void PlayerMovement()
-    {
-        rigidbody2D.linearVelocityX = xMovement*movementSpeed;
-        if(xMovement!=0f) animator.SetBool(isRunning,true);
-        else animator.SetBool(isRunning,false);
+    // public void PlayerMovement()
+    // {
+    //     rigidbody2D.linearVelocityX = xMovement*movementSpeed;
+    //     if(xMovement!=0f) animator.SetBool(isRunning,true);
+    //     else animator.SetBool(isRunning,false);
 
-        animator.SetFloat(YMove,rigidbody2D.linearVelocityY);
-    }
+    //     animator.SetFloat(YMove,rigidbody2D.linearVelocityY);
+    // }
     void OnDrawGizmos()
     {
         Gizmos.DrawWireSphere(attackPoint.position,attackRadius);
@@ -142,11 +175,13 @@ public class PlayerScript : MonoBehaviour
         if (hit)
         {
             onFloor = true;
+            animator.SetBool(onFloorAnim,true);
             Debug.Log("Hitting");
         }
         else
         {
             onFloor = false;
+            animator.SetBool(onFloorAnim,false);
             Debug.Log("Not Hitting");
         }
     }

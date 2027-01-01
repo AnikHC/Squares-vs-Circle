@@ -1564,8 +1564,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a102f1b022d778049a0de08d17965412, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerScript
+  rigidbody2D: {fileID: 0}
+  animator: {fileID: 0}
+  xMovement: 0
   movementSpeed: 3.5
   jumpForce: 15
+  jumpRequest: 0
+  onFloor: 0
   maxJumpActivationDistance: 0.46
   attackRadius: 0.5
   attackCooldownTime: 0.2
@@ -1581,7 +1586,6 @@ MonoBehaviour:
   enemyAttackHitbox:
     serializedVersion: 2
     m_Bits: 256
-  onFloor: 0
 --- !u!114 &1623992631
 MonoBehaviour:
   m_ObjectHideFlags: 0
